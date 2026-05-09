@@ -1,0 +1,72 @@
+version: '3.9'
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8000}:8000"        # REST API + WebSocket
+      - "${SYSLOG_UDP_PORT:-514}:514/udp" # Syslog UDP
+      - "${SYSLOG_TCP_PORT:-1514}:1514/tcp" # Syslog TCP
+      - "${HTTP_INGEST_PORT:-8514}:8514"  # HTTP log ingestion
+    volumes:
+      - ./data:/app/data
+      - ./rules:/app/rules
+      - apex_certs:/app/certs
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-changeme-use-strong-secret-in-production}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - DATA_DIR=/app/data
+      - RULES_DIR=/app/rules
+      - CERTS_DIR=/app/certs
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-ApexSIEM2024!}
+      - GEOIP_ENABLED=${GEOIP_ENABLED:-true}
+      - MAX_EVENTS_STORED=${MAX_EVENTS_STORED:-5000000}
+      - RETENTION_DAYS=${RETENTION_DAYS:-90}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-}
+      - OLLAMA_URL=${OLLAMA_URL:-}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL:-http://localhost:8000}
+    restart: unless-stopped
+    ports:
+      - "${UI_PORT:-3000}:80"
+    depends_on:
+      - backend
+
+volumes:
+  redis_data:
+  apex_certs:

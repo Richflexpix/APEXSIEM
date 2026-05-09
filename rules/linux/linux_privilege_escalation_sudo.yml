@@ -1,0 +1,32 @@
+title: Suspicious Sudo Command Execution
+id: h3i8k1f7-9j0g-8h4e-3i2j-7k8l9m0n1o2p
+status: production
+description: >
+  Detects sudo command execution by non-standard users or to run
+  sensitive commands. Privilege escalation via sudo is common after
+  gaining initial access with a low-privilege account.
+author: APEX SIEM Team
+date: 2024/01/01
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    process: sudo
+    message|contains: 'COMMAND='
+  selection_suspicious:
+    message|contains:
+      - 'COMMAND=/bin/bash'
+      - 'COMMAND=/bin/sh'
+      - 'COMMAND=/usr/bin/python'
+      - 'COMMAND=/bin/nc'
+      - 'COMMAND=/usr/bin/nmap'
+      - 'COMMAND=find /'
+      - 'chmod +s'
+  condition: selection and selection_suspicious
+falsepositives:
+  - System administrators performing authorized maintenance
+level: high
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.003

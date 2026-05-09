@@ -1,0 +1,35 @@
+title: Suspicious Cron Job with Download Command
+id: f1g6i9d5-7h8e-6f2c-1g0h-5i6j7k8l9m0n
+status: production
+description: >
+  Detects cron job execution containing download utilities (curl, wget)
+  combined with shell execution commands. Attackers commonly use cron
+  for persistent remote code execution after gaining initial access.
+author: APEX SIEM Team
+date: 2024/01/01
+logsource:
+  product: linux
+  service: cron
+detection:
+  selection:
+    process: cron
+    message|contains:
+      - 'curl '
+      - 'wget '
+  selection_exec:
+    message|contains:
+      - '| bash'
+      - '| sh'
+      - '| python'
+      - 'base64 -d'
+      - '/tmp/'
+  condition: selection or selection_exec
+falsepositives:
+  - Legitimate cron jobs that download files for processing
+  - Backup or monitoring scripts
+level: high
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.003
+  - attack.t1059.004

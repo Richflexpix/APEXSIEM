@@ -1,0 +1,35 @@
+title: Remote WMI Execution — Possible Lateral Movement
+id: e0f5h8c4-6g7d-5e1b-0f9g-4h5i6j7k8l9m
+status: production
+description: >
+  Detects WMI-based remote command execution, a common lateral movement
+  technique. Attackers use WMI (wmic.exe or PowerShell Invoke-WMIMethod)
+  to execute commands on remote systems without deploying additional tools.
+author: APEX SIEM Team
+date: 2024/01/01
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_wmic:
+    Image|endswith: '\wmic.exe'
+    CommandLine|contains:
+      - '/node:'
+      - 'process call create'
+  selection_ps_wmi:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+    CommandLine|contains:
+      - 'Invoke-WMIMethod'
+      - 'Invoke-CimMethod'
+      - 'Win32_Process'
+  condition: selection_wmic or selection_ps_wmi
+falsepositives:
+  - Legitimate SCCM/WMI-based management tools
+  - System monitoring solutions
+level: high
+tags:
+  - attack.lateral_movement
+  - attack.execution
+  - attack.t1047

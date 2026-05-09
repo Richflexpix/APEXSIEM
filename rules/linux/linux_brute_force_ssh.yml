@@ -1,0 +1,29 @@
+title: SSH Brute Force Authentication Failures
+id: g2h7j0e6-8i9f-7g3d-2h1i-6j7k8l9m0n1o
+status: production
+description: >
+  Detects SSH authentication failures which may indicate a brute force
+  or password spray attack. A single failed login may be a typo; repeated
+  failures from the same source IP indicate active credential attacks.
+  Correlate with subsequent success to identify successful compromise.
+author: APEX SIEM Team
+date: 2024/01/01
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    process: sshd
+    message|contains:
+      - 'Failed password'
+      - 'Invalid user'
+      - 'authentication failure'
+  condition: selection
+falsepositives:
+  - Misconfigured applications using wrong SSH credentials
+  - Users forgetting their passwords (low volume)
+level: medium
+tags:
+  - attack.credential_access
+  - attack.t1110
+  - attack.t1110.003

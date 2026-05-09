@@ -1,0 +1,27 @@
+title: Suspicious Scheduled Task Creation
+id: c8d3f6a2-4e5b-4c9f-8d7e-2f3a4b5c6d7e
+status: production
+description: >
+  Detects creation of scheduled tasks with suspicious characteristics.
+  Attackers commonly use scheduled tasks to maintain persistence after
+  gaining initial access, ensuring their malware survives reboots.
+author: APEX SIEM Team
+date: 2024/01/01
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+  filter_system:
+    TaskName|startswith:
+      - '\Microsoft\'
+      - '\Windows\'
+  condition: selection and not filter_system
+falsepositives:
+  - Legitimate software using scheduled tasks for updates or maintenance
+  - System administrators creating maintenance tasks
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1053.005

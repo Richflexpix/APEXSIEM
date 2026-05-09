@@ -1,0 +1,26 @@
+title: Windows Audit Log Cleared
+id: d9e4g7b3-5f6c-4d0a-9e8f-3g4h5i6j7k8l
+status: production
+description: >
+  Detects when the Windows Security event log is cleared (Event ID 1102)
+  or system log cleared (Event ID 104). Clearing logs is a defense evasion
+  technique used by attackers to remove evidence of their activities.
+  This is a high-fidelity indicator of potential compromise.
+author: APEX SIEM Team
+date: 2024/01/01
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID:
+      - 1102
+      - 104
+  condition: selection
+falsepositives:
+  - Authorized IT personnel performing log maintenance (should be very rare)
+  - Log rotation policies (should use rollover, not clear)
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001

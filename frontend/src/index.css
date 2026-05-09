@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #0a0e1a;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0e1a; }
+  ::-webkit-scrollbar-thumb { background: #1f2d45; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2d4060; }
+}
+
+@layer components {
+  .card {
+    @apply bg-soc-surface border border-soc-border rounded-lg;
+  }
+  .btn-primary {
+    @apply px-4 py-2 bg-soc-accent hover:bg-blue-600 text-white rounded-md text-sm font-medium transition-colors;
+  }
+  .btn-ghost {
+    @apply px-4 py-2 bg-transparent hover:bg-soc-surface2 text-soc-text rounded-md text-sm transition-colors;
+  }
+  .badge-critical { @apply bg-red-950 text-severity-critical border border-red-800 text-xs px-2 py-0.5 rounded-full font-medium; }
+  .badge-high     { @apply bg-orange-950 text-severity-high border border-orange-800 text-xs px-2 py-0.5 rounded-full font-medium; }
+  .badge-medium   { @apply bg-yellow-950 text-severity-medium border border-yellow-800 text-xs px-2 py-0.5 rounded-full font-medium; }
+  .badge-low      { @apply bg-green-950 text-severity-low border border-green-800 text-xs px-2 py-0.5 rounded-full font-medium; }
+  .badge-info     { @apply bg-indigo-950 text-severity-info border border-indigo-800 text-xs px-2 py-0.5 rounded-full font-medium; }
+
+  .table-row {
+    @apply border-b border-soc-border hover:bg-soc-surface2 transition-colors cursor-pointer;
+  }
+  .table-header {
+    @apply text-soc-muted text-xs uppercase tracking-wider px-4 py-3 text-left font-medium;
+  }
+  .table-cell {
+    @apply px-4 py-3 text-sm;
+  }
+}
+
+/* Animated severity pulse for critical alerts */
+.pulse-critical {
+  animation: pulse-red 2s infinite;
+}
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+/* Live indicator dot */
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #22c55e;
+  animation: live-blink 1.5s ease-in-out infinite;
+}
+@keyframes live-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
