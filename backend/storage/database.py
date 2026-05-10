@@ -201,9 +201,67 @@ async def init_db() -> None:
             );
 
             CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_log(timestamp);
+
+            CREATE TABLE IF NOT EXISTS tenants (
+                tenant_id TEXT PRIMARY KEY,
+                name TEXT UNIQUE NOT NULL,
+                display_name TEXT NOT NULL,
+                max_events_per_day INTEGER DEFAULT 1000000,
+                retention_days INTEGER DEFAULT 90,
+                allowed_integrations TEXT DEFAULT '[]',
+                contact_email TEXT,
+                is_active INTEGER DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                extra TEXT DEFAULT '{}'
+            );
+
+            CREATE TABLE IF NOT EXISTS ueba_profiles (
+                entity TEXT PRIMARY KEY,
+                entity_type TEXT DEFAULT 'user',
+                risk_score INTEGER DEFAULT 0,
+                last_seen TEXT,
+                sample_count INTEGER DEFAULT 0,
+                last_location TEXT,
+                profile_data TEXT DEFAULT '{}',
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS beaconing_pairs (
+                pair_id TEXT PRIMARY KEY,
+                src_ip TEXT NOT NULL,
+                dest_ip TEXT NOT NULL,
+                connection_count INTEGER DEFAULT 0,
+                dominant_period_sec REAL,
+                cv REAL,
+                is_beacon INTEGER DEFAULT 0,
+                first_seen TEXT NOT NULL,
+                last_seen TEXT NOT NULL
+            );
+
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_beaconing_pair ON beaconing_pairs(src_ip, dest_ip);
         """)
         await db.commit()
+        await _run_migrations(db)
         await _ensure_admin_user(db)
+
+
+async def _run_migrations(db: aiosqlite.Connection) -> None:
+    """Idempotent schema migrations for additive column/index changes."""
+    migrations = [
+        "ALTER TABLE events ADD COLUMN tenant_id TEXT DEFAULT 'default'",
+        "ALTER TABLE alerts ADD COLUMN tenant_id TEXT DEFAULT 'default'",
+        "ALTER TABLE cases ADD COLUMN tenant_id TEXT DEFAULT 'default'",
+        "ALTER TABLE users ADD COLUMN tenant_id TEXT DEFAULT 'default'",
+        "CREATE INDEX IF NOT EXISTS idx_events_tenant ON events(tenant_id)",
+        "CREATE INDEX IF NOT EXISTS idx_alerts_tenant ON alerts(tenant_id)",
+    ]
+    for sql in migrations:
+        try:
+            await db.execute(sql)
+        except Exception:
+            pass  # Column already exists — safe to ignore
+    await db.commit()
 
 
 async def _ensure_admin_user(db: aiosqlite.Connection) -> None:

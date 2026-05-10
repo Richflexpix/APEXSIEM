@@ -51,6 +51,27 @@ class Settings(BaseSettings):
     ollama_url: Optional[str] = Field(default=None, env="OLLAMA_URL")
     ollama_model: str = Field(default="llama3.2", env="OLLAMA_MODEL")
 
+    # ClickHouse (optional — uses SQLite by default)
+    storage_backend: str = Field(default="sqlite", env="STORAGE_BACKEND")
+    clickhouse_host: str = Field(default="localhost", env="CLICKHOUSE_HOST")
+    clickhouse_port: int = Field(default=8123, env="CLICKHOUSE_PORT")
+    clickhouse_database: str = Field(default="apex", env="CLICKHOUSE_DATABASE")
+    clickhouse_username: str = Field(default="default", env="CLICKHOUSE_USERNAME")
+    clickhouse_password: str = Field(default="", env="CLICKHOUSE_PASSWORD")
+
+    # MISP integration (optional)
+    misp_url: Optional[str] = Field(default=None, env="MISP_URL")
+    misp_api_key: Optional[str] = Field(default=None, env="MISP_API_KEY")
+
+    # TAXII integration (optional)
+    taxii_url: Optional[str] = Field(default=None, env="TAXII_URL")
+    taxii_api_key: Optional[str] = Field(default=None, env="TAXII_API_KEY")
+    taxii_collection_id: Optional[str] = Field(default=None, env="TAXII_COLLECTION_ID")
+
+    # Multi-tenancy
+    mssp_mode: bool = Field(default=False, env="MSSP_MODE")
+    default_tenant_id: str = Field(default="default", env="DEFAULT_TENANT_ID")
+
     # JWT
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 480  # 8 hours

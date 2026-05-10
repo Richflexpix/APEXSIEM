@@ -7,6 +7,9 @@ import Alerts from './pages/Alerts'
 import Cases from './pages/Cases'
 import Rules from './pages/Rules'
 import Assets from './pages/Assets'
+import Compliance from './pages/Compliance'
+import LLMAssistant from './pages/LLMAssistant'
+import ThreatIntel from './pages/ThreatIntel'
 
 function isAuthenticated(): boolean {
   return !!localStorage.getItem('apex_token')
@@ -31,6 +34,9 @@ export default function App() {
           <Route path="cases/:id" element={<Cases />} />
           <Route path="rules" element={<Rules />} />
           <Route path="assets" element={<Assets />} />
+          <Route path="compliance" element={<Compliance />} />
+          <Route path="ai-assistant" element={<LLMAssistant />} />
+          <Route path="threat-intel" element={<ThreatIntel />} />
         </Route>
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>

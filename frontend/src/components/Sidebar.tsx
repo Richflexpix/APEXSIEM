@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   Shield, LayoutDashboard, Activity, Bell, FolderOpen,
-  FileCode, Server, LogOut, Settings, ChevronRight
+  FileCode, Server, LogOut, CheckSquare, Brain, Database
 } from 'lucide-react'
 import { clearToken } from '../api/client'
 import { useQuery } from '@tanstack/react-query'
@@ -9,12 +9,15 @@ import { getAlertSummary } from '../api/client'
 import clsx from 'clsx'
 
 const navItems = [
-  { to: '/dashboard', icon: LayoutDashboard, label: 'SOC Overview' },
-  { to: '/events',    icon: Activity,        label: 'Event Stream' },
-  { to: '/alerts',    icon: Bell,            label: 'Alerts',      badge: true },
-  { to: '/cases',     icon: FolderOpen,      label: 'Cases' },
-  { to: '/rules',     icon: FileCode,        label: 'Detection Rules' },
-  { to: '/assets',    icon: Server,          label: 'Assets' },
+  { to: '/dashboard',    icon: LayoutDashboard, label: 'SOC Overview' },
+  { to: '/events',       icon: Activity,        label: 'Event Stream' },
+  { to: '/alerts',       icon: Bell,            label: 'Alerts',      badge: true },
+  { to: '/cases',        icon: FolderOpen,      label: 'Cases' },
+  { to: '/rules',        icon: FileCode,        label: 'Detection Rules' },
+  { to: '/assets',       icon: Server,          label: 'Assets' },
+  { to: '/threat-intel', icon: Database,        label: 'Threat Intel' },
+  { to: '/compliance',   icon: CheckSquare,     label: 'Compliance' },
+  { to: '/ai-assistant', icon: Brain,           label: 'AI Assistant' },
 ]
 
 export default function Sidebar() {

@@ -1,0 +1,23 @@
+apiVersion: v2
+name: apex-siem
+description: APEX SIEM — World-class open-architecture SIEM platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - siem
+  - security
+  - monitoring
+  - threat-detection
+home: https://github.com/Richflexpix/APEXSIEM
+maintainers:
+  - name: APEX SIEM Team
+dependencies:
+  - name: redis
+    version: "17.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled
+  - name: clickhouse
+    version: "3.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: clickhouse.enabled

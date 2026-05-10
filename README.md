@@ -188,18 +188,72 @@ Edit `.env` before starting:
 
 ---
 
-## Phase 2 Roadmap
+## Phase 2 Features
 
-- [ ] UEBA behavioral baselines (Isolation Forest)
-- [ ] DGA domain detection (n-gram ML model)
-- [ ] C2 beaconing detection (FFT analysis)
-- [ ] Full Kubernetes Helm chart
-- [ ] ClickHouse hot-tier swap (100k+ EPS)
-- [ ] MISP / TAXII 2.1 feed integration
-- [ ] LLM triage assistant (Ollama integration)
-- [ ] Mobile companion app (React Native)
-- [ ] Multi-tenancy / MSSP mode
-- [ ] Compliance reporting (PCI-DSS, HIPAA, SOC 2)
+- [x] **UEBA behavioral baselines** — Isolation Forest anomaly detection per entity; impossible travel detection; risk score 0-100
+- [x] **DGA domain detection** — Character n-gram ML model; Shannon entropy + bigram probability + consonant ratio scoring; no external data needed
+- [x] **C2 beaconing detection** — Pure-Python FFT on inter-arrival time series; coefficient of variation threshold; dedup alert management
+- [x] **Kubernetes Helm chart** — Full Helm chart with HPA, PDB, ingress, syslog LoadBalancer, ClickHouse dependency, sane defaults
+- [x] **ClickHouse hot-tier** — Drop-in adapter for 100k+ EPS; `ReplacingMergeTree` with time-based partitioning and TTL; enable with `STORAGE_BACKEND=clickhouse`
+- [x] **MISP / TAXII 2.1** — Async TAXII 2.1 client (STIX pattern parser); MISP REST API client; background import; manual IOC management UI
+- [x] **LLM triage assistant** — Ollama-powered alert explanation, AQL query generation, event summarization, rule explanation; stays 100% on-premise
+- [x] **Mobile companion app** — React Native / Expo app (iOS + Android); SOC dashboard, alert triage, compliance view, secure credential storage
+- [x] **Multi-tenancy / MSSP mode** — Tenant isolation at DB level; tenant_id columns on events/alerts/cases; MSSP admin role; per-tenant stats API
+- [x] **Compliance reporting** — PCI-DSS v4.0, HIPAA Security Rule, SOC 2 Type II automated control evidence; plain-text export; frontend dashboard
+
+### Helm Deployment
+
+```bash
+# Install with Helm
+helm install apex-siem ./helm/apex-siem \
+  --set backend.env.SECRET_KEY=$(openssl rand -hex 32) \
+  --set backend.env.ADMIN_PASSWORD=MySecretPass \
+  --set ingress.hosts[0].host=apex.yourorg.com
+
+# Enable ClickHouse for high-EPS environments
+helm install apex-siem ./helm/apex-siem \
+  --set clickhouse.enabled=true \
+  --set backend.env.STORAGE_BACKEND=clickhouse
+```
+
+### LLM Setup
+
+```bash
+# Install Ollama on the SIEM host
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull llama3.2
+
+# Add to .env:
+OLLAMA_URL=http://host.docker.internal:11434
+OLLAMA_MODEL=llama3.2
+```
+
+### MISP / TAXII Import
+
+```bash
+# Import from TAXII 2.1 server (background import)
+curl -X POST http://localhost:8000/api/v1/threat-intel/import/taxii \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://your-taxii-server/", "api_key": "your-key"}'
+
+# Import from MISP
+curl -X POST http://localhost:8000/api/v1/threat-intel/import/misp \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://your-misp/", "api_key": "your-misp-key"}'
+```
+
+### Mobile App
+
+```bash
+cd mobile
+npm install
+npx expo start        # Launch Expo dev server
+npx expo start --ios  # iOS simulator
+npx expo start --android  # Android emulator
+npx eas build --platform android  # Production build
+```
 
 ---
 

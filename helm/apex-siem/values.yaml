@@ -1,0 +1,187 @@
+# ── APEX SIEM Helm Values ─────────────────────────────────────────────────────
+
+replicaCount:
+  backend: 2
+  frontend: 2
+
+image:
+  backend:
+    repository: apexsiem/backend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  frontend:
+    repository: apexsiem/frontend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# ── Service Accounts ──────────────────────────────────────────────────────────
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# ── Backend Configuration ─────────────────────────────────────────────────────
+backend:
+  env:
+    SECRET_KEY: "changeme-set-in-production"
+    ADMIN_PASSWORD: "ApexSIEM2024!"
+    LOG_LEVEL: "INFO"
+    RETENTION_DAYS: "90"
+    GEOIP_ENABLED: "true"
+    STORAGE_BACKEND: "sqlite"
+    MSSP_MODE: "false"
+    OLLAMA_URL: ""
+    OLLAMA_MODEL: "llama3.2"
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "2Gi"
+      cpu: "2000m"
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 50Gi
+  service:
+    type: ClusterIP
+    port: 8000
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+# ── Frontend Configuration ────────────────────────────────────────────────────
+frontend:
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  service:
+    type: ClusterIP
+    port: 3000
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: apex-siem.example.com
+      paths:
+        - path: /api
+          pathType: Prefix
+          service: backend
+        - path: /
+          pathType: Prefix
+          service: frontend
+  tls:
+    - secretName: apex-siem-tls
+      hosts:
+        - apex-siem.example.com
+
+# ── Syslog ingestion (UDP/TCP) ─────────────────────────────────────────────────
+syslog:
+  udp:
+    enabled: true
+    port: 514
+    service:
+      type: LoadBalancer
+  tcp:
+    enabled: true
+    port: 1514
+    service:
+      type: LoadBalancer
+
+# ── HTTP Ingest ────────────────────────────────────────────────────────────────
+httpIngest:
+  enabled: true
+  port: 8514
+  service:
+    type: ClusterIP
+
+# ── Redis ─────────────────────────────────────────────────────────────────────
+redis:
+  enabled: true
+  auth:
+    enabled: false
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+  architecture: standalone
+
+# ── ClickHouse (optional — enable for 100k+ EPS) ─────────────────────────────
+clickhouse:
+  enabled: false
+  auth:
+    username: default
+    password: ""
+    database: apex
+  persistence:
+    enabled: true
+    size: 200Gi
+
+# ── Pod Disruption Budget ─────────────────────────────────────────────────────
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# ── Pod Security Context ──────────────────────────────────────────────────────
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+# ── Node Selector / Tolerations / Affinity ────────────────────────────────────
+nodeSelector: {}
+tolerations: []
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - apex-siem
+          topologyKey: kubernetes.io/hostname
+
+# ── Monitoring (Prometheus) ───────────────────────────────────────────────────
+monitoring:
+  enabled: false
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    path: /metrics
+
+# ── Backup ────────────────────────────────────────────────────────────────────
+backup:
+  enabled: false
+  schedule: "0 2 * * *"
+  s3:
+    bucket: ""
+    region: "us-east-1"
+    endpoint: ""
